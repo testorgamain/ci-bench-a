@@ -1,0 +1,2578 @@
+{
+  "schemaVersion": 1,
+  "suite": "hardware",
+  "workload": {
+    "name": "Runner hardware",
+    "description": "CPU (sysbench, 7-Zip, PassMark), memory bandwidth, disk (fio in the job workspace), network downloads, a docker pull, and pgbench against a PostgreSQL service container."
+  },
+  "run": {
+    "id": 48840313288,
+    "attempt": 1,
+    "date": "2026-12-11",
+    "startedAt": "2026-12-11T17:48:23Z",
+    "url": "https://github.com/testorgamain/ci-bench-a/actions/runs/48840313288",
+    "sha": "f7cecf847bb448950019b54574d9ea0ac8aebf08",
+    "event": "schedule",
+    "repository": "testorgamain/ci-bench-a"
+  },
+  "selection": {
+    "event": "schedule",
+    "source": "schedule",
+    "origin": {
+      "event": "schedule",
+      "source": "schedule",
+      "runId": 48840313288
+    },
+    "runners": "default",
+    "arch": "all",
+    "iterations": 1,
+    "defaultRunners": 94,
+    "subset": false,
+    "missingDefaultRunners": []
+  },
+  "runners": [
+    {
+      "id": "github-x64",
+      "provider": "GitHub",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "ubuntu-24.04",
+      "tier": "standard",
+      "storage": "network",
+      "note": "Standard 4 vCPU runner GitHub gives public repositories."
+    },
+    {
+      "id": "github-x64-8x32",
+      "provider": "GitHub",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "github24-8cpu-x64",
+      "variant": "8-core larger runner",
+      "tier": "larger"
+    },
+    {
+      "id": "github-x64-2x8",
+      "provider": "GitHub",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "github24-2cpu-x64",
+      "variant": "2-core",
+      "note": "GitHub 2-core larger runner (the size private repositories get as standard).",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "github-arm64",
+      "provider": "GitHub",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "ubuntu-24.04-arm",
+      "tier": "standard",
+      "storage": "network",
+      "note": "Standard 4 vCPU arm64 runner GitHub gives public repositories."
+    },
+    {
+      "id": "github-arm64-2x8",
+      "provider": "GitHub",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "github24-2cpu-arm64",
+      "variant": "2-core",
+      "note": "GitHub 2-core arm64 larger runner.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-m8azn-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=m8azn.xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8azn.xlarge",
+      "storage": "ebs",
+      "note": "Highest single-thread CPU on EC2, root on EBS gp3."
+    },
+    {
+      "id": "runson-m8a-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=m8a.xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8a.xlarge",
+      "storage": "ebs",
+      "note": "AMD EPYC Turin general purpose, root on EBS gp3."
+    },
+    {
+      "id": "runson-m8id-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=m8id.xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8id.xlarge",
+      "storage": "nvme",
+      "note": "Intel Granite Rapids with local NVMe instance storage."
+    },
+    {
+      "id": "runson-r8a-tmpfs-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=r8a.xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo,extras=tmpfs",
+      "instanceType": "r8a.xlarge",
+      "storage": "tmpfs",
+      "variant": "YOLO mode (tmpfs)",
+      "note": "Same AMD Turin CPU as runson-m8a-x64 with twice the RAM; /tmp, /home/runner and /var/lib/docker live in memory (extras=tmpfs)."
+    },
+    {
+      "id": "runson-r8a-2xlarge-tmpfs-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 64,
+      "label": "runs-on={run_id},family=r8a.2xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo,extras=tmpfs",
+      "instanceType": "r8a.2xlarge",
+      "storage": "tmpfs",
+      "variant": "YOLO mode (tmpfs)",
+      "note": "8 vCPU / 64 GB with tmpfs (YOLO mode): the smallest r8a with room for a PostHog build with Docker's data in RAM. Runs every suite so its row is complete; not the 4 vCPU shape the other runners use, so it is shown but not ranked."
+    },
+    {
+      "id": "runson-m9g-arm64",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=m9g.xlarge,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo",
+      "instanceType": "m9g.xlarge",
+      "storage": "ebs",
+      "note": "Graviton5, root on EBS gp3."
+    },
+    {
+      "id": "runson-m9gd-arm64",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=m9gd.xlarge,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo",
+      "instanceType": "m9gd.xlarge",
+      "storage": "nvme",
+      "note": "Graviton5 with local NVMe instance storage."
+    },
+    {
+      "id": "runson-c8g-arm64-4x8",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 8,
+      "label": "runs-on={run_id},family=c8g.xlarge,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo",
+      "instanceType": "c8g.xlarge",
+      "storage": "ebs",
+      "note": "Graviton4, 2 GB per vCPU.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-c8g-arm64-8x16",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 8,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=c8g.2xlarge,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo",
+      "instanceType": "c8g.2xlarge",
+      "storage": "ebs",
+      "note": "Graviton4, 2 GB per vCPU."
+    },
+    {
+      "id": "runson-m9g-arm64-8x32",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=m9g.2xlarge,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo",
+      "instanceType": "m9g.2xlarge",
+      "storage": "ebs",
+      "note": "Graviton5, 4 GB per vCPU."
+    },
+    {
+      "id": "blacksmith-x64",
+      "provider": "Blacksmith",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "blacksmith-4vcpu-ubuntu-2404",
+      "variant": "4 vCPU"
+    },
+    {
+      "id": "blacksmith-x64-8x32",
+      "provider": "Blacksmith",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "blacksmith-8vcpu-ubuntu-2404",
+      "variant": "8 vCPU"
+    },
+    {
+      "id": "blacksmith-x64-2x8",
+      "provider": "Blacksmith",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "blacksmith-2vcpu-ubuntu-2404",
+      "variant": "2 vCPU",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "blacksmith-arm64",
+      "provider": "Blacksmith",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "blacksmith-4vcpu-ubuntu-2404-arm",
+      "variant": "4 vCPU"
+    },
+    {
+      "id": "blacksmith-arm64-8x32",
+      "provider": "Blacksmith",
+      "arch": "arm64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "blacksmith-8vcpu-ubuntu-2404-arm",
+      "variant": "8 vCPU"
+    },
+    {
+      "id": "blacksmith-arm64-2x6",
+      "provider": "Blacksmith",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 6,
+      "label": "blacksmith-2vcpu-ubuntu-2404-arm",
+      "variant": "2 vCPU",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "namespace-x64",
+      "provider": "Namespace",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "nscloud-ubuntu-24.04-amd64-4x16",
+      "variant": "4x16",
+      "suiteNotes": {
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      }
+    },
+    {
+      "id": "namespace-x64-4x8",
+      "provider": "Namespace",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 8,
+      "label": "nscloud-ubuntu-24.04-amd64-4x8",
+      "variant": "4 vCPU / 8 GB",
+      "note": "Namespace bills 1 vCPU + 2 GB units, so 4x8 costs half of 4x16.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes.",
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "namespace-x64-8x16",
+      "provider": "Namespace",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 16,
+      "label": "nscloud-ubuntu-24.04-amd64-8x16",
+      "variant": "8x16",
+      "suiteNotes": {
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      }
+    },
+    {
+      "id": "namespace-x64-8x32",
+      "provider": "Namespace",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "nscloud-ubuntu-24.04-amd64-8x32",
+      "variant": "8x32",
+      "suiteNotes": {
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      }
+    },
+    {
+      "id": "namespace-x64-2x8",
+      "provider": "Namespace",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "nscloud-ubuntu-24.04-amd64-2x8",
+      "variant": "2x8",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "namespace-arm64",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "nscloud-ubuntu-24.04-arm64-4x16",
+      "variant": "4x16",
+      "suiteNotes": {
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      }
+    },
+    {
+      "id": "namespace-arm64-4x8",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 8,
+      "label": "nscloud-ubuntu-24.04-arm64-4x8",
+      "variant": "4 vCPU / 8 GB",
+      "note": "Namespace bills 1 vCPU + 2 GB units, so 4x8 costs half of 4x16.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes.",
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "namespace-arm64-apple",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": [
+        "nscloud-ubuntu-24.04-arm64-4x16-with-features",
+        "namespace-features:linux-on-apple-silicon=true"
+      ],
+      "tier": "apple-silicon",
+      "variant": "Apple silicon",
+      "note": "Linux on Apple Silicon (early access; Apple M4 Pro or M5 Max hosts), billed at 7x the Linux rate: $0.084/min at 4x16 (overage rate). The -with-features suffix keeps plain nscloud-ubuntu-24.04-arm64-4x16 jobs off these runners.",
+      "suiteNotes": {
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      }
+    },
+    {
+      "id": "namespace-arm64-8x16",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "vcpu": 8,
+      "ramGiB": 16,
+      "label": "nscloud-ubuntu-24.04-arm64-8x16",
+      "variant": "8x16",
+      "suiteNotes": {
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      }
+    },
+    {
+      "id": "namespace-arm64-8x32",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "nscloud-ubuntu-24.04-arm64-8x32",
+      "variant": "8x32",
+      "suiteNotes": {
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      }
+    },
+    {
+      "id": "namespace-arm64-2x8",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "nscloud-ubuntu-24.04-arm64-2x8",
+      "variant": "2x8",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "namespace-arm64-apple-2x8",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": [
+        "nscloud-ubuntu-24.04-arm64-2x8-with-features",
+        "namespace-features:linux-on-apple-silicon=true"
+      ],
+      "tier": "apple-silicon",
+      "variant": "Apple silicon",
+      "note": "Linux on Apple Silicon (early access; Apple M4 Pro or M5 Max hosts) at 2x8, billed at 7x the Linux rate: $0.042/min (overage rate). The label runs-on.com's CPU history sampled daily until 23 Sep 2026; the -with-features suffix keeps plain nscloud-ubuntu-24.04-arm64-2x8 jobs off these runners.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (SIGKILL, with no swap). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "warpbuild-x64",
+      "provider": "Warpbuild",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "warp-ubuntu-2404-x64-4x",
+      "variant": "4x"
+    },
+    {
+      "id": "warpbuild-x64-8x32",
+      "provider": "Warpbuild",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "warp-ubuntu-2404-x64-8x",
+      "variant": "8x"
+    },
+    {
+      "id": "warpbuild-x64-2x",
+      "provider": "Warpbuild",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "warp-ubuntu-2404-x64-2x",
+      "variant": "2x",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "warpbuild-arm64",
+      "provider": "Warpbuild",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "warp-ubuntu-2404-arm64-4x",
+      "variant": "4x"
+    },
+    {
+      "id": "warpbuild-arm64-xfast",
+      "provider": "Warpbuild",
+      "arch": "arm64",
+      "vcpu": 6,
+      "ramGiB": 14,
+      "label": "warp-ubuntu-2604-arm64-6x-xfast",
+      "tier": "xfast",
+      "variant": "Apple M4 Pro (xfast)",
+      "note": "Warpbuild's xfast arm64 runner: Ubuntu 26.04 in a VM on Apple M4 Pro, 6 vCPU / 14 GB, $0.08/min."
+    },
+    {
+      "id": "warpbuild-arm64-xfast-12x",
+      "provider": "Warpbuild",
+      "arch": "arm64",
+      "vcpu": 12,
+      "ramGiB": 28,
+      "label": "warp-ubuntu-2604-arm64-12x-xfast",
+      "tier": "xfast",
+      "variant": "Apple M4 Pro (xfast)",
+      "note": "Warpbuild's larger xfast arm64 runner: Ubuntu 26.04 in a VM on Apple M4 Pro, 12 vCPU / 28 GB, $0.16/min."
+    },
+    {
+      "id": "warpbuild-arm64-8x32",
+      "provider": "Warpbuild",
+      "arch": "arm64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "warp-ubuntu-2404-arm64-8x",
+      "variant": "8x"
+    },
+    {
+      "id": "warpbuild-arm64-2x",
+      "provider": "Warpbuild",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "warp-ubuntu-2404-arm64-2x",
+      "variant": "2x",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "ubicloud-x64",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "ubicloud-standard-4-ubuntu-2404",
+      "tier": "standard",
+      "variant": "standard 4"
+    },
+    {
+      "id": "ubicloud-premium-x64",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "ubicloud-premium-4-ubuntu-2404",
+      "tier": "premium",
+      "variant": "premium 4"
+    },
+    {
+      "id": "ubicloud-x64-8x32",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "ubicloud-standard-8-ubuntu-2404",
+      "tier": "standard",
+      "variant": "standard 8"
+    },
+    {
+      "id": "ubicloud-premium-x64-8x32",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "ubicloud-premium-8-ubuntu-2404",
+      "tier": "premium",
+      "variant": "premium 8"
+    },
+    {
+      "id": "ubicloud-x64-2",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "ubicloud-standard-2-ubuntu-2404",
+      "tier": "standard",
+      "variant": "standard 2",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "ubicloud-premium-x64-2",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "ubicloud-premium-2-ubuntu-2404",
+      "tier": "premium",
+      "variant": "premium 2",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "ubicloud-arm64",
+      "provider": "Ubicloud",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "ubicloud-standard-4-arm-ubuntu-2404",
+      "tier": "standard",
+      "variant": "standard 4"
+    },
+    {
+      "id": "ubicloud-arm64-8x32",
+      "provider": "Ubicloud",
+      "arch": "arm64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "ubicloud-standard-8-arm-ubuntu-2404",
+      "tier": "standard",
+      "variant": "standard 8"
+    },
+    {
+      "id": "ubicloud-arm64-2",
+      "provider": "Ubicloud",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "ubicloud-standard-2-arm-ubuntu-2404",
+      "tier": "standard",
+      "variant": "standard 2",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "avrea-x64",
+      "provider": "Avrea",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "avrea-ubuntu-24.04-4-vcpu",
+      "variant": "4 vCPU"
+    },
+    {
+      "id": "avrea-x64-8x32",
+      "provider": "Avrea",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "avrea-ubuntu-24.04-8-vcpu",
+      "variant": "8 vCPU",
+      "suiteNotes": {
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      }
+    },
+    {
+      "id": "avrea-x64-2",
+      "provider": "Avrea",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "avrea-ubuntu-24.04-2-vcpu",
+      "variant": "2 vCPU",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "avrea-arm64",
+      "provider": "Avrea",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "avrea-ubuntu-24.04-arm-4-vcpu",
+      "variant": "4 vCPU"
+    },
+    {
+      "id": "avrea-arm64-8x32",
+      "provider": "Avrea",
+      "arch": "arm64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "avrea-ubuntu-24.04-arm-8-vcpu",
+      "variant": "8 vCPU",
+      "suiteNotes": {
+        "burst": "Jobs started in waves as earlier ones finished: the plan this benchmark account is on caps how many run at once, so this queue measures that cap, not how fast the platform scales."
+      }
+    },
+    {
+      "id": "avrea-arm64-2",
+      "provider": "Avrea",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "avrea-ubuntu-24.04-arm-2-vcpu",
+      "variant": "2 vCPU",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "codebuild-x64",
+      "provider": "AWS CodeBuild",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 8,
+      "label": "codebuild-benchmark-public-{run_id}-{run_attempt}-ubuntu-8.0-medium",
+      "note": "BUILD_GENERAL1_MEDIUM: 4 vCPU / 8 GB.",
+      "variant": "medium",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "codebuild-x64-8x16",
+      "provider": "AWS CodeBuild",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 16,
+      "label": "codebuild-benchmark-public-{run_id}-{run_attempt}-ubuntu-8.0-large",
+      "variant": "large",
+      "note": "BUILD_GENERAL1_LARGE: 8 vCPU / 15 GB."
+    },
+    {
+      "id": "codebuild-x64-2x3",
+      "provider": "AWS CodeBuild",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 3,
+      "label": "codebuild-benchmark-public-{run_id}-{run_attempt}-ubuntu-8.0-small",
+      "variant": "small",
+      "note": "BUILD_GENERAL1_SMALL: 2 vCPU / 3 GB.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "boat-x64-2x4",
+      "provider": "boat",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 4,
+      "label": "boat-small",
+      "note": "boat's small size: 2 vCPU / 4 GB, plus 5 GB of swap.",
+      "variant": "small",
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "boat-x64",
+      "provider": "boat",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 8,
+      "label": "boat",
+      "note": "boat's default size: 4 vCPU / 8 GB, plus 5 GB of swap.",
+      "variant": "default",
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "boat-x64-8x16",
+      "provider": "boat",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 16,
+      "label": "boat-large",
+      "note": "boat's large size: 8 vCPU / 16 GB, plus 5 GB of swap.",
+      "variant": "large"
+    },
+    {
+      "id": "runson-m8azn-gp3tuned-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=m8azn.xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo,volume=80gb:gp3:1000mbs:16000iops",
+      "instanceType": "m8azn.xlarge",
+      "storage": "ebs",
+      "variant": "gp3 1000 MiB/s, 16k IOPS",
+      "note": "Same instance as runson-m8azn-x64 with a provisioned gp3 root volume."
+    },
+    {
+      "id": "runson-c8a-x64-4x8",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 8,
+      "label": "runs-on={run_id},family=c8a.xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "c8a.xlarge",
+      "storage": "ebs",
+      "note": "AMD EPYC Turin, 2 GB per vCPU.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-c8a-x64-8x16",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=c8a.2xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "c8a.2xlarge",
+      "storage": "ebs",
+      "note": "AMD EPYC Turin, 2 GB per vCPU."
+    },
+    {
+      "id": "runson-i7i-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=i7i.large,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "i7i.large",
+      "storage": "nvme"
+    },
+    {
+      "id": "runson-i7i-xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=i7i.xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "i7i.xlarge",
+      "storage": "nvme"
+    },
+    {
+      "id": "runson-i7i-2xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 64,
+      "label": "runs-on={run_id},family=i7i.2xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "i7i.2xlarge",
+      "storage": "nvme"
+    },
+    {
+      "id": "runson-m8id-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "runs-on={run_id},family=m8id.large,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8id.large",
+      "storage": "nvme",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-m8id-2xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=m8id.2xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8id.2xlarge",
+      "storage": "nvme"
+    },
+    {
+      "id": "runson-m9gd-large",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "runs-on={run_id},family=m9gd.large,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo",
+      "instanceType": "m9gd.large",
+      "storage": "nvme",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-m9gd-2xlarge",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=m9gd.2xlarge,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo",
+      "instanceType": "m9gd.2xlarge",
+      "storage": "nvme"
+    },
+    {
+      "id": "runson-m9g-xlarge-tmpfs",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=m9g.xlarge,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo,extras=tmpfs",
+      "instanceType": "m9g.xlarge",
+      "storage": "tmpfs",
+      "variant": "YOLO mode (tmpfs)",
+      "note": "Graviton on m9g.xlarge with /tmp, /home/runner and /var/lib/docker in memory (extras=tmpfs): the arm64 counterpart of the x64 tmpfs runners.",
+      "suiteNotes": {
+        "docker": "With tmpfs, /var/lib/docker lives in RAM: PostHog's image build needs about 29 GB of it, and on 16 GB the runner goes down in the frontend build, about a minute in, even with zram swap."
+      },
+      "suiteSkips": {
+        "docker": "Not run: needs more than 16 GB of RAM with tmpfs, where Docker's data root lives in RAM; even with zram swap the runner was shut down mid-build. The 32 GB tmpfs runners build it."
+      }
+    },
+    {
+      "id": "runson-r9g-xlarge-tmpfs",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 4,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=r9g.xlarge,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo,extras=tmpfs",
+      "instanceType": "r9g.xlarge",
+      "storage": "tmpfs",
+      "variant": "YOLO mode (tmpfs)",
+      "note": "Same Graviton5 as runson-m9g-arm64 with twice the RAM; /tmp, /home/runner and /var/lib/docker live in memory (extras=tmpfs): the arm64 counterpart of runson-r8a-tmpfs-x64."
+    },
+    {
+      "id": "runson-m9g-2xlarge-tmpfs",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=m9g.2xlarge,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo,extras=tmpfs",
+      "instanceType": "m9g.2xlarge",
+      "storage": "tmpfs",
+      "variant": "YOLO mode (tmpfs)",
+      "note": "Graviton on m9g.2xlarge with /tmp, /home/runner and /var/lib/docker in memory (extras=tmpfs): the arm64 counterpart of the x64 tmpfs runners."
+    },
+    {
+      "id": "runson-c8g-large",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 4,
+      "label": "runs-on={run_id},family=c8g.large,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo",
+      "instanceType": "c8g.large",
+      "storage": "ebs",
+      "note": "Graviton4, 2 GB per vCPU.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-m9g-large",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "runs-on={run_id},family=m9g.large,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo",
+      "instanceType": "m9g.large",
+      "storage": "ebs",
+      "note": "Graviton, 4 GB per vCPU.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-m8azn-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "runs-on={run_id},family=m8azn.large,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8azn.large",
+      "storage": "ebs",
+      "variant": "gp3 default",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-m8azn-3xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 12,
+      "ramGiB": 48,
+      "label": "runs-on={run_id},family=m8azn.3xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8azn.3xlarge",
+      "storage": "ebs",
+      "note": "Highest single-thread CPU on EC2 at 12 vCPU, root on EBS gp3: m8azn has no 8 vCPU size."
+    },
+    {
+      "id": "runson-m8a-2xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=m8a.2xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8a.2xlarge",
+      "storage": "ebs",
+      "variant": "gp3 default"
+    },
+    {
+      "id": "runson-m8a-2xlarge-gp3tuned",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=m8a.2xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo,volume=80gb:gp3:1000mbs:16000iops",
+      "instanceType": "m8a.2xlarge",
+      "storage": "ebs",
+      "variant": "gp3 1000 MiB/s, 16k IOPS"
+    },
+    {
+      "id": "runson-m8a-2xlarge-tmpfs",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=m8a.2xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo,extras=tmpfs",
+      "instanceType": "m8a.2xlarge",
+      "storage": "tmpfs",
+      "variant": "YOLO mode (tmpfs)"
+    },
+    {
+      "id": "runson-c8a-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 4,
+      "label": "runs-on={run_id},family=c8a.large,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "c8a.large",
+      "storage": "ebs",
+      "note": "AMD EPYC Turin, 2 GB per vCPU.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-m8a-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "runs-on={run_id},family=m8a.large,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8a.large",
+      "storage": "ebs",
+      "note": "AMD EPYC Turin, 4 GB per vCPU.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-r8a-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=r8a.large,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "r8a.large",
+      "storage": "ebs",
+      "note": "AMD EPYC Turin, 8 GB per vCPU."
+    },
+    {
+      "id": "runson-r8a-large-tmpfs",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=r8a.large,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo,extras=tmpfs",
+      "instanceType": "r8a.large",
+      "storage": "tmpfs",
+      "variant": "YOLO mode (tmpfs)",
+      "note": "The 2 vCPU tmpfs runner on x64: same AMD Turin CPU as runson-r8a-large, with /tmp, /home/runner and /var/lib/docker in memory (extras=tmpfs).",
+      "suiteSkips": {
+        "docker": "Not run: needs more than 16 GB of RAM with tmpfs, where Docker's data root lives in RAM; the 16 GB m9g.xlarge tmpfs runner was shut down mid-build, even with zram swap. The 32 GB tmpfs runners build it."
+      }
+    },
+    {
+      "id": "runson-r9g-large-tmpfs",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "vcpu": 2,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=r9g.large,image=ubuntu26-full-arm64,ssh=false,retry=false,env=demo,extras=tmpfs",
+      "instanceType": "r9g.large",
+      "storage": "tmpfs",
+      "variant": "YOLO mode (tmpfs)",
+      "note": "The 2 vCPU tmpfs runner on arm64: Graviton5 with 8 GB per vCPU, /tmp, /home/runner and /var/lib/docker in memory (extras=tmpfs): the arm64 counterpart of runson-r8a-large-tmpfs.",
+      "suiteSkips": {
+        "docker": "Not run: needs more than 16 GB of RAM with tmpfs, where Docker's data root lives in RAM; the 16 GB m9g.xlarge tmpfs runner was shut down mid-build, even with zram swap. The 32 GB tmpfs runners build it."
+      }
+    },
+    {
+      "id": "runson-t8i-medium",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 4,
+      "label": "runs-on={run_id},family=t8i.medium,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "t8i.medium",
+      "storage": "ebs",
+      "note": "Burstable Intel Xeon 6 (T8i, launched Sep 2026): the smallest size with 2 vCPU; runs on CPU credits.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-m8i-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "runs-on={run_id},family=m8i.large,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8i.large",
+      "storage": "ebs",
+      "note": "Intel Xeon 6 (Granite Rapids), 4 GB per vCPU.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-m8i-flex-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 2,
+      "ramGiB": 8,
+      "label": "runs-on={run_id},family=m8i-flex.large,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8i-flex.large",
+      "storage": "ebs",
+      "note": "Intel Xeon 6 Flex: m8i at a lower price, full CPU most of the time.",
+      "suiteNotes": {
+        "node": "8 GB is not enough for the opencode typecheck, even with turbo limited to 4 tasks: TypeScript processes are killed out of memory (exit 137). 16 GB passes."
+      },
+      "suiteSkips": {
+        "docker": "Not run: the PostHog Docker build needs more than 8 GB of memory; it ran out of memory on 8 GB runners."
+      }
+    },
+    {
+      "id": "runson-m8i-xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=m8i.xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8i.xlarge",
+      "storage": "ebs",
+      "note": "Intel Xeon 6 (Granite Rapids), 4 GB per vCPU."
+    },
+    {
+      "id": "runson-m8i-flex-xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 4,
+      "ramGiB": 16,
+      "label": "runs-on={run_id},family=m8i-flex.xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8i-flex.xlarge",
+      "storage": "ebs",
+      "note": "Intel Xeon 6 Flex: m8i at a lower price, full CPU most of the time."
+    },
+    {
+      "id": "runson-m8i-2xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=m8i.2xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8i.2xlarge",
+      "storage": "ebs",
+      "note": "Intel Xeon 6 (Granite Rapids), 4 GB per vCPU."
+    },
+    {
+      "id": "runson-m8i-flex-2xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "vcpu": 8,
+      "ramGiB": 32,
+      "label": "runs-on={run_id},family=m8i-flex.2xlarge,image=ubuntu26-full-x64,ssh=false,retry=false,env=demo",
+      "instanceType": "m8i-flex.2xlarge",
+      "storage": "ebs",
+      "note": "Intel Xeon 6 Flex: m8i at a lower price, full CPU most of the time."
+    }
+  ],
+  "results": [
+    {
+      "key": "github-x64--1",
+      "runnerId": "github-x64",
+      "provider": "GitHub",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "success",
+      "failedAt": null,
+      "queueSeconds": 2,
+      "jobSeconds": 399,
+      "workloadSeconds": 0,
+      "createdAt": "2026-12-11T17:48:32Z",
+      "startedAt": "2026-12-11T17:48:34Z",
+      "phases": [],
+      "runnerName": "GitHub Actions 1000001432",
+      "runnerGroup": "GitHub Actions",
+      "jobUrl": "https://github.com/testorgamain/ci-bench-a/actions/runs/48840313288/job/150178257008",
+      "host": {
+        "collectedAt": "2026-12-11T17:48:44+00:00",
+        "arch": "x86_64",
+        "kernel": "7.0.0-1018-aws",
+        "os": "Ubuntu 24.04.5 LTS",
+        "cpu": {
+          "model": "Intel(R) Xeon(R) 6975P-C",
+          "vendor": "GenuineIntel",
+          "logicalCpus": 4,
+          "threadsPerCore": 2,
+          "maxMHz": null,
+          "virtualization": "amazon",
+          "hypervisor": "KVM"
+        },
+        "memoryGiB": 15.33,
+        "memory": {
+          "swapGiB": 3.0,
+          "availableGiB": 14.46,
+          "swapDevices": [
+            {
+              "kind": "zram",
+              "sizeGiB": 3.0
+            }
+          ],
+          "overcommit": 0,
+          "swappiness": 60,
+          "zram": [
+            "zram0"
+          ]
+        },
+        "manufacturer": "Amazon EC2",
+        "product": "m8id.xlarge",
+        "storage": {
+          "workspace": {
+            "path": "/home/runner/work/ci-bench-a/ci-bench-a",
+            "source": "/dev/mapper/cow-root",
+            "target": "/",
+            "fstype": "ext4",
+            "options": "rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback",
+            "sizeGiB": 144.3,
+            "freeGiB": 87.8
+          },
+          "tmp": {
+            "path": "/tmp",
+            "source": "/dev/mapper/cow-root",
+            "target": "/",
+            "fstype": "ext4",
+            "options": "rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback",
+            "sizeGiB": 144.3,
+            "freeGiB": 87.8
+          },
+          "root": {
+            "path": "/",
+            "source": "/dev/mapper/cow-root",
+            "target": "/",
+            "fstype": "ext4",
+            "options": "rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback",
+            "sizeGiB": 144.3,
+            "freeGiB": 87.8
+          },
+          "docker": {
+            "path": "/var/lib/docker",
+            "source": "/dev/mapper/cow-root",
+            "target": "/",
+            "fstype": "ext4",
+            "options": "rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback",
+            "sizeGiB": 144.3,
+            "freeGiB": 87.8
+          },
+          "dockerDriver": "overlay2",
+          "devices": [
+            {
+              "name": "zram0",
+              "type": "disk",
+              "sizeGiB": 3.0,
+              "model": null,
+              "rotational": false,
+              "transport": null,
+              "fstype": null,
+              "mountpoint": "[SWAP]"
+            },
+            {
+              "name": "nvme0n1",
+              "type": "disk",
+              "sizeGiB": 150.0,
+              "model": "Amazon Elastic Block Store",
+              "rotational": false,
+              "transport": "nvme",
+              "fstype": null,
+              "mountpoint": null,
+              "children": [
+                {
+                  "name": "nvme0n1p1",
+                  "type": "part",
+                  "sizeGiB": 149.0,
+                  "model": null,
+                  "rotational": false,
+                  "transport": "nvme",
+                  "fstype": "ext4",
+                  "mountpoint": null,
+                  "children": [
+                    {
+                      "name": "cow-root",
+                      "type": "dm",
+                      "sizeGiB": 149.0,
+                      "model": null,
+                      "rotational": false,
+                      "transport": null,
+                      "fstype": "ext4",
+                      "mountpoint": "/"
+                    }
+                  ]
+                },
+                {
+                  "name": "nvme0n1p14",
+                  "type": "part",
+                  "sizeGiB": 0.0,
+                  "model": null,
+                  "rotational": false,
+                  "transport": "nvme",
+                  "fstype": null,
+                  "mountpoint": null
+                },
+                {
+                  "name": "nvme0n1p15",
+                  "type": "part",
+                  "sizeGiB": 0.1,
+                  "model": null,
+                  "rotational": false,
+                  "transport": "nvme",
+                  "fstype": "vfat",
+                  "mountpoint": "/boot/efi"
+                },
+                {
+                  "name": "nvme0n1p16",
+                  "type": "part",
+                  "sizeGiB": 0.9,
+                  "model": null,
+                  "rotational": false,
+                  "transport": "nvme",
+                  "fstype": "ext4",
+                  "mountpoint": "/boot"
+                }
+              ]
+            },
+            {
+              "name": "nvme1n1",
+              "type": "disk",
+              "sizeGiB": 220.7,
+              "model": "Amazon EC2 NVMe Instance Storage",
+              "rotational": false,
+              "transport": "nvme",
+              "fstype": "DM_snapshot_cow",
+              "mountpoint": null,
+              "children": [
+                {
+                  "name": "cow-root",
+                  "type": "dm",
+                  "sizeGiB": 149.0,
+                  "model": null,
+                  "rotational": false,
+                  "transport": null,
+                  "fstype": "ext4",
+                  "mountpoint": "/"
+                }
+              ]
+            }
+          ]
+        },
+        "ec2": {
+          "instanceType": "m8id.xlarge",
+          "lifecycle": "on-demand",
+          "amiId": "ami-03750ff7232bb3395",
+          "availabilityZone": "us-west-2b",
+          "region": "us-west-2"
+        },
+        "runsOn": null,
+        "network": {
+          "org": "AS16509 Amazon.com, Inc.",
+          "city": "Boardman",
+          "region": "Oregon",
+          "country": "US"
+        },
+        "runner": {
+          "name": "GitHub Actions 1000001432",
+          "environment": "github-hosted",
+          "imageOS": "ubuntu24",
+          "imageVersion": "20261129.29.1"
+        }
+      },
+      "metrics": {
+        "cpu": {
+          "sysbenchSingleEps": 3327.61,
+          "sysbenchMultiEps": 7002.61,
+          "sevenZipMips": 19402
+        },
+        "groupSeconds": {
+          "cpu": 66.6,
+          "passmark": 10.0,
+          "memory": 17.4,
+          "disk": 170.8,
+          "network": 1.7,
+          "docker": 12.8,
+          "postgres": 73.7
+        },
+        "errors": {
+          "passmark": "command failed (22): /home/runner/work/ci-bench-a/ci-bench-a/.harness/bin/install-passmark.sh"
+        },
+        "memory": {
+          "readMiBps": 20668.07,
+          "writeMiBps": 8214.44
+        },
+        "disk": {
+          "directory": "/home/runner/work/ci-bench-a/ci-bench-a/.fio",
+          "seqRead": {
+            "MiBps": 451.4,
+            "iops": 450,
+            "p99us": 93847.6
+          },
+          "seqWrite": {
+            "MiBps": 216.3,
+            "iops": 215,
+            "p99us": 198180.9
+          },
+          "randRead": {
+            "MiBps": 262.1,
+            "iops": 67090,
+            "p99us": 2310.1
+          },
+          "randWrite": {
+            "MiBps": 130.2,
+            "iops": 33329,
+            "p99us": 9895.9
+          },
+          "randReadQd1": {
+            "MiBps": 42.0,
+            "iops": 10756,
+            "p99us": 234.5
+          },
+          "syncWrite": {
+            "MiBps": 29.6,
+            "iops": 7581,
+            "p99us": 85.5
+          }
+        },
+        "network": {
+          "cdnDownload": {
+            "MiBps": 98.6,
+            "MiB": 133.6,
+            "seconds": 1.35
+          },
+          "githubDownload": {
+            "MiBps": 104.7,
+            "MiB": 34.3,
+            "seconds": 0.33
+          }
+        },
+        "docker": {
+          "image": "node:24-bookworm",
+          "pullSeconds": 8.34,
+          "firstRunSeconds": 4.34
+        },
+        "postgres": {
+          "readOnlyTps": 59365.597449,
+          "readWriteTps": 6928.495916
+        }
+      },
+      "annotations": {
+        "warnings": [
+          "passmark failed: command failed (22): /home/runner/work/ci-bench-a/ci-bench-a/.harness/bin/install-passmark.sh"
+        ]
+      }
+    },
+    {
+      "key": "github-x64-8x32--1",
+      "runnerId": "github-x64-8x32",
+      "provider": "GitHub",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "github-x64-2x8--1",
+      "runnerId": "github-x64-2x8",
+      "provider": "GitHub",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "github-arm64--1",
+      "runnerId": "github-arm64",
+      "provider": "GitHub",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "success",
+      "failedAt": null,
+      "queueSeconds": 4,
+      "jobSeconds": 457,
+      "workloadSeconds": 0,
+      "createdAt": "2026-12-11T17:48:32Z",
+      "startedAt": "2026-12-11T17:48:36Z",
+      "phases": [],
+      "runnerName": "GitHub Actions 1000001433",
+      "runnerGroup": "GitHub Actions",
+      "jobUrl": "https://github.com/testorgamain/ci-bench-a/actions/runs/48840313288/job/150178257043",
+      "host": {
+        "collectedAt": "2026-12-11T17:48:47+00:00",
+        "arch": "aarch64",
+        "kernel": "7.0.0-1020-azure",
+        "os": "Ubuntu 24.04.5 LTS",
+        "cpu": {
+          "model": "Neoverse-N2",
+          "vendor": "ARM",
+          "logicalCpus": 4,
+          "threadsPerCore": 1,
+          "maxMHz": null,
+          "virtualization": "microsoft",
+          "hypervisor": null
+        },
+        "memoryGiB": 15.57,
+        "memory": {
+          "swapGiB": 3.0,
+          "availableGiB": 14.41,
+          "swapDevices": [
+            {
+              "kind": "file",
+              "sizeGiB": 3.0
+            }
+          ],
+          "overcommit": 0,
+          "swappiness": 60
+        },
+        "manufacturer": "Microsoft Corporation",
+        "product": "Virtual Machine",
+        "storage": {
+          "workspace": {
+            "path": "/home/runner/work/ci-bench-a/ci-bench-a",
+            "source": "/dev/sda1",
+            "target": "/",
+            "fstype": "ext4",
+            "options": "rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback",
+            "sizeGiB": 144.3,
+            "freeGiB": 105.5
+          },
+          "tmp": {
+            "path": "/tmp",
+            "source": "/dev/sda1",
+            "target": "/",
+            "fstype": "ext4",
+            "options": "rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback",
+            "sizeGiB": 144.3,
+            "freeGiB": 105.5
+          },
+          "root": {
+            "path": "/",
+            "source": "/dev/sda1",
+            "target": "/",
+            "fstype": "ext4",
+            "options": "rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback",
+            "sizeGiB": 144.3,
+            "freeGiB": 105.5
+          },
+          "docker": {
+            "path": "/var/lib/docker",
+            "source": "/dev/sda1",
+            "target": "/",
+            "fstype": "ext4",
+            "options": "rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback",
+            "sizeGiB": 144.3,
+            "freeGiB": 105.5
+          },
+          "dockerDriver": "overlay2",
+          "devices": [
+            {
+              "name": "sda",
+              "type": "disk",
+              "sizeGiB": 150.0,
+              "model": "Virtual Disk",
+              "rotational": true,
+              "transport": null,
+              "fstype": null,
+              "mountpoint": null,
+              "children": [
+                {
+                  "name": "sda1",
+                  "type": "part",
+                  "sizeGiB": 149.0,
+                  "model": null,
+                  "rotational": true,
+                  "transport": null,
+                  "fstype": "ext4",
+                  "mountpoint": "/"
+                },
+                {
+                  "name": "sda15",
+                  "type": "part",
+                  "sizeGiB": 0.1,
+                  "model": null,
+                  "rotational": true,
+                  "transport": null,
+                  "fstype": "vfat",
+                  "mountpoint": "/boot/efi"
+                },
+                {
+                  "name": "sda16",
+                  "type": "part",
+                  "sizeGiB": 0.9,
+                  "model": null,
+                  "rotational": true,
+                  "transport": null,
+                  "fstype": "ext4",
+                  "mountpoint": "/boot"
+                }
+              ]
+            }
+          ]
+        },
+        "ec2": null,
+        "runsOn": null,
+        "network": {
+          "org": "AS8075 Microsoft Corporation",
+          "city": "Des Moines",
+          "region": "Iowa",
+          "country": "US"
+        },
+        "runner": {
+          "name": "GitHub Actions 1000001433",
+          "environment": "github-hosted",
+          "imageOS": "ubuntu24-arm64",
+          "imageVersion": "20261207.207.1"
+        }
+      },
+      "metrics": {
+        "cpu": {
+          "sysbenchSingleEps": 3961.58,
+          "sysbenchMultiEps": 15723.63,
+          "sevenZipMips": 23231
+        },
+        "groupSeconds": {
+          "cpu": 61.0,
+          "passmark": 12.4,
+          "memory": 20.2,
+          "disk": 217.1,
+          "network": 14.5,
+          "docker": 17.1,
+          "postgres": 77.6
+        },
+        "errors": {
+          "passmark": "command failed (22): /home/runner/work/ci-bench-a/ci-bench-a/.harness/bin/install-passmark.sh"
+        },
+        "memory": {
+          "readMiBps": 19290.98,
+          "writeMiBps": 6897.91
+        },
+        "disk": {
+          "directory": "/home/runner/work/ci-bench-a/ci-bench-a/.fio",
+          "seqRead": {
+            "MiBps": 394.3,
+            "iops": 393,
+            "p99us": 119013.4
+          },
+          "seqWrite": {
+            "MiBps": 318.1,
+            "iops": 317,
+            "p99us": 181403.6
+          },
+          "randRead": {
+            "MiBps": 76.5,
+            "iops": 19574,
+            "p99us": 59506.7
+          },
+          "randWrite": {
+            "MiBps": 44.6,
+            "iops": 11420,
+            "p99us": 45875.2
+          },
+          "randReadQd1": {
+            "MiBps": 17.5,
+            "iops": 4474,
+            "p99us": 448.5
+          },
+          "syncWrite": {
+            "MiBps": 7.2,
+            "iops": 1856,
+            "p99us": 528.4
+          }
+        },
+        "network": {
+          "cdnDownload": {
+            "MiBps": 9.4,
+            "MiB": 133.6,
+            "seconds": 14.26
+          },
+          "githubDownload": {
+            "MiBps": 124.0,
+            "MiB": 34.3,
+            "seconds": 0.28
+          }
+        },
+        "docker": {
+          "image": "node:24-bookworm",
+          "pullSeconds": 16.4,
+          "firstRunSeconds": 0.27
+        },
+        "postgres": {
+          "readOnlyTps": 17119.48254,
+          "readWriteTps": 2234.796967
+        }
+      },
+      "annotations": {
+        "warnings": [
+          "passmark failed: command failed (22): /home/runner/work/ci-bench-a/ci-bench-a/.harness/bin/install-passmark.sh"
+        ]
+      }
+    },
+    {
+      "key": "github-arm64-2x8--1",
+      "runnerId": "github-arm64-2x8",
+      "provider": "GitHub",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8azn-x64--1",
+      "runnerId": "runson-m8azn-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8a-x64--1",
+      "runnerId": "runson-m8a-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8id-x64--1",
+      "runnerId": "runson-m8id-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-r8a-tmpfs-x64--1",
+      "runnerId": "runson-r8a-tmpfs-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-r8a-2xlarge-tmpfs-x64--1",
+      "runnerId": "runson-r8a-2xlarge-tmpfs-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m9g-arm64--1",
+      "runnerId": "runson-m9g-arm64",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m9gd-arm64--1",
+      "runnerId": "runson-m9gd-arm64",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-c8g-arm64-4x8--1",
+      "runnerId": "runson-c8g-arm64-4x8",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-c8g-arm64-8x16--1",
+      "runnerId": "runson-c8g-arm64-8x16",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m9g-arm64-8x32--1",
+      "runnerId": "runson-m9g-arm64-8x32",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "blacksmith-x64--1",
+      "runnerId": "blacksmith-x64",
+      "provider": "Blacksmith",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "blacksmith-x64-8x32--1",
+      "runnerId": "blacksmith-x64-8x32",
+      "provider": "Blacksmith",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "blacksmith-x64-2x8--1",
+      "runnerId": "blacksmith-x64-2x8",
+      "provider": "Blacksmith",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "blacksmith-arm64--1",
+      "runnerId": "blacksmith-arm64",
+      "provider": "Blacksmith",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "blacksmith-arm64-8x32--1",
+      "runnerId": "blacksmith-arm64-8x32",
+      "provider": "Blacksmith",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "blacksmith-arm64-2x6--1",
+      "runnerId": "blacksmith-arm64-2x6",
+      "provider": "Blacksmith",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-x64--1",
+      "runnerId": "namespace-x64",
+      "provider": "Namespace",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-x64-4x8--1",
+      "runnerId": "namespace-x64-4x8",
+      "provider": "Namespace",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-x64-8x16--1",
+      "runnerId": "namespace-x64-8x16",
+      "provider": "Namespace",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-x64-8x32--1",
+      "runnerId": "namespace-x64-8x32",
+      "provider": "Namespace",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-x64-2x8--1",
+      "runnerId": "namespace-x64-2x8",
+      "provider": "Namespace",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-arm64--1",
+      "runnerId": "namespace-arm64",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-arm64-4x8--1",
+      "runnerId": "namespace-arm64-4x8",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-arm64-apple--1",
+      "runnerId": "namespace-arm64-apple",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-arm64-8x16--1",
+      "runnerId": "namespace-arm64-8x16",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-arm64-8x32--1",
+      "runnerId": "namespace-arm64-8x32",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-arm64-2x8--1",
+      "runnerId": "namespace-arm64-2x8",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "namespace-arm64-apple-2x8--1",
+      "runnerId": "namespace-arm64-apple-2x8",
+      "provider": "Namespace",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "warpbuild-x64--1",
+      "runnerId": "warpbuild-x64",
+      "provider": "Warpbuild",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "warpbuild-x64-8x32--1",
+      "runnerId": "warpbuild-x64-8x32",
+      "provider": "Warpbuild",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "warpbuild-x64-2x--1",
+      "runnerId": "warpbuild-x64-2x",
+      "provider": "Warpbuild",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "warpbuild-arm64--1",
+      "runnerId": "warpbuild-arm64",
+      "provider": "Warpbuild",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "warpbuild-arm64-xfast--1",
+      "runnerId": "warpbuild-arm64-xfast",
+      "provider": "Warpbuild",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "warpbuild-arm64-xfast-12x--1",
+      "runnerId": "warpbuild-arm64-xfast-12x",
+      "provider": "Warpbuild",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "warpbuild-arm64-8x32--1",
+      "runnerId": "warpbuild-arm64-8x32",
+      "provider": "Warpbuild",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "warpbuild-arm64-2x--1",
+      "runnerId": "warpbuild-arm64-2x",
+      "provider": "Warpbuild",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "ubicloud-x64--1",
+      "runnerId": "ubicloud-x64",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "ubicloud-premium-x64--1",
+      "runnerId": "ubicloud-premium-x64",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "ubicloud-x64-8x32--1",
+      "runnerId": "ubicloud-x64-8x32",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "ubicloud-premium-x64-8x32--1",
+      "runnerId": "ubicloud-premium-x64-8x32",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "ubicloud-x64-2--1",
+      "runnerId": "ubicloud-x64-2",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "ubicloud-premium-x64-2--1",
+      "runnerId": "ubicloud-premium-x64-2",
+      "provider": "Ubicloud",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "ubicloud-arm64--1",
+      "runnerId": "ubicloud-arm64",
+      "provider": "Ubicloud",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "ubicloud-arm64-8x32--1",
+      "runnerId": "ubicloud-arm64-8x32",
+      "provider": "Ubicloud",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "ubicloud-arm64-2--1",
+      "runnerId": "ubicloud-arm64-2",
+      "provider": "Ubicloud",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "avrea-x64--1",
+      "runnerId": "avrea-x64",
+      "provider": "Avrea",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "avrea-x64-8x32--1",
+      "runnerId": "avrea-x64-8x32",
+      "provider": "Avrea",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "avrea-x64-2--1",
+      "runnerId": "avrea-x64-2",
+      "provider": "Avrea",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "avrea-arm64--1",
+      "runnerId": "avrea-arm64",
+      "provider": "Avrea",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "avrea-arm64-8x32--1",
+      "runnerId": "avrea-arm64-8x32",
+      "provider": "Avrea",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "avrea-arm64-2--1",
+      "runnerId": "avrea-arm64-2",
+      "provider": "Avrea",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "codebuild-x64--1",
+      "runnerId": "codebuild-x64",
+      "provider": "AWS CodeBuild",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "codebuild-x64-8x16--1",
+      "runnerId": "codebuild-x64-8x16",
+      "provider": "AWS CodeBuild",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "codebuild-x64-2x3--1",
+      "runnerId": "codebuild-x64-2x3",
+      "provider": "AWS CodeBuild",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "boat-x64-2x4--1",
+      "runnerId": "boat-x64-2x4",
+      "provider": "boat",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "boat-x64--1",
+      "runnerId": "boat-x64",
+      "provider": "boat",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "boat-x64-8x16--1",
+      "runnerId": "boat-x64-8x16",
+      "provider": "boat",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8azn-gp3tuned-x64--1",
+      "runnerId": "runson-m8azn-gp3tuned-x64",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-c8a-x64-4x8--1",
+      "runnerId": "runson-c8a-x64-4x8",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-c8a-x64-8x16--1",
+      "runnerId": "runson-c8a-x64-8x16",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-i7i-large--1",
+      "runnerId": "runson-i7i-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-i7i-xlarge--1",
+      "runnerId": "runson-i7i-xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-i7i-2xlarge--1",
+      "runnerId": "runson-i7i-2xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8id-large--1",
+      "runnerId": "runson-m8id-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8id-2xlarge--1",
+      "runnerId": "runson-m8id-2xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m9gd-large--1",
+      "runnerId": "runson-m9gd-large",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m9gd-2xlarge--1",
+      "runnerId": "runson-m9gd-2xlarge",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m9g-xlarge-tmpfs--1",
+      "runnerId": "runson-m9g-xlarge-tmpfs",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-r9g-xlarge-tmpfs--1",
+      "runnerId": "runson-r9g-xlarge-tmpfs",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m9g-2xlarge-tmpfs--1",
+      "runnerId": "runson-m9g-2xlarge-tmpfs",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-c8g-large--1",
+      "runnerId": "runson-c8g-large",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m9g-large--1",
+      "runnerId": "runson-m9g-large",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8azn-large--1",
+      "runnerId": "runson-m8azn-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8azn-3xlarge--1",
+      "runnerId": "runson-m8azn-3xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8a-2xlarge--1",
+      "runnerId": "runson-m8a-2xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8a-2xlarge-gp3tuned--1",
+      "runnerId": "runson-m8a-2xlarge-gp3tuned",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8a-2xlarge-tmpfs--1",
+      "runnerId": "runson-m8a-2xlarge-tmpfs",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-c8a-large--1",
+      "runnerId": "runson-c8a-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8a-large--1",
+      "runnerId": "runson-m8a-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-r8a-large--1",
+      "runnerId": "runson-r8a-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-r8a-large-tmpfs--1",
+      "runnerId": "runson-r8a-large-tmpfs",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-r9g-large-tmpfs--1",
+      "runnerId": "runson-r9g-large-tmpfs",
+      "provider": "RunsOn",
+      "arch": "arm64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-t8i-medium--1",
+      "runnerId": "runson-t8i-medium",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8i-large--1",
+      "runnerId": "runson-m8i-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8i-flex-large--1",
+      "runnerId": "runson-m8i-flex-large",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8i-xlarge--1",
+      "runnerId": "runson-m8i-xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8i-flex-xlarge--1",
+      "runnerId": "runson-m8i-flex-xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8i-2xlarge--1",
+      "runnerId": "runson-m8i-2xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    },
+    {
+      "key": "runson-m8i-flex-2xlarge--1",
+      "runnerId": "runson-m8i-flex-2xlarge",
+      "provider": "RunsOn",
+      "arch": "x64",
+      "iteration": 1,
+      "status": "unavailable",
+      "reason": "no runner picked up the job"
+    }
+  ]
+}
